@@ -90,6 +90,11 @@ function Landing() {
                 <ExampleChip key={ex} text={ex} />
               ))}
             </div>
+            <p className="mt-6 text-center text-sm">
+              <Link to="/research" className="text-primary underline-offset-4 hover:underline">
+                Need a full report? Try deep research →
+              </Link>
+            </p>
             {!signedIn && signedIn !== null && (
               <p className="mt-8 text-center text-xs text-muted-foreground">
                 <Link to="/auth" className="underline hover:text-foreground">Sign in</Link> to save your search history.

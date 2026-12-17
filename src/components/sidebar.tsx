@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { createThread, deleteThread, listThreads } from "@/lib/threads.functions";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trash2, LogOut } from "lucide-react";
+import { Plus, MessageSquare, Trash2, LogOut, Microscope } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export function Sidebar() {
@@ -47,6 +47,11 @@ export function Sidebar() {
       <div className="px-3 pb-3">
         <Button onClick={newThread} className="w-full justify-start gap-2" size="sm">
           <Plus size={16} /> New search
+        </Button>
+        <Button asChild variant="ghost" size="sm" className="mt-1 w-full justify-start gap-2">
+          <Link to="/research">
+            <Microscope size={16} /> Deep research
+          </Link>
         </Button>
       </div>
       <div className="flex-1 overflow-y-auto px-2 pb-2 space-y-1">

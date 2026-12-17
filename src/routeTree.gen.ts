@@ -9,35 +9,47 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as GSessionIdRouteImport } from './routes/g/$sessionId'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResearchRouteImport } from './routes/research'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiResearchRouteImport } from './routes/api/research'
+import { Route as GSessionIdRouteImport } from './routes/g/$sessionId'
 import { Route as AuthenticatedTThreadIdRouteImport } from './routes/_authenticated/t/$threadId'
 
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GSessionIdRoute = GSessionIdRouteImport.update({
-  id: '/g/$sessionId',
-  path: '/g/$sessionId',
+const ResearchRoute = ResearchRouteImport.update({
+  id: '/research',
+  path: '/research',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResearchRoute = ApiResearchRouteImport.update({
+  id: '/api/research',
+  path: '/api/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GSessionIdRoute = GSessionIdRouteImport.update({
+  id: '/g/$sessionId',
+  path: '/g/$sessionId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedTThreadIdRoute = AuthenticatedTThreadIdRouteImport.update({
@@ -49,14 +61,18 @@ const AuthenticatedTThreadIdRoute = AuthenticatedTThreadIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/research': typeof ResearchRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/research': typeof ApiResearchRoute
   '/g/$sessionId': typeof GSessionIdRoute
   '/t/$threadId': typeof AuthenticatedTThreadIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/research': typeof ResearchRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/research': typeof ApiResearchRoute
   '/g/$sessionId': typeof GSessionIdRoute
   '/t/$threadId': typeof AuthenticatedTThreadIdRoute
 }
@@ -65,21 +81,39 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/research': typeof ResearchRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/research': typeof ApiResearchRoute
   '/g/$sessionId': typeof GSessionIdRoute
   '/_authenticated/t/$threadId': typeof AuthenticatedTThreadIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/api/chat' | '/g/$sessionId' | '/t/$threadId'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/research'
+    | '/api/chat'
+    | '/api/research'
+    | '/g/$sessionId'
+    | '/t/$threadId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/api/chat' | '/g/$sessionId' | '/t/$threadId'
+  to:
+    | '/'
+    | '/auth'
+    | '/research'
+    | '/api/chat'
+    | '/api/research'
+    | '/g/$sessionId'
+    | '/t/$threadId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/research'
     | '/api/chat'
+    | '/api/research'
     | '/g/$sessionId'
     | '/_authenticated/t/$threadId'
   fileRoutesById: FileRoutesById
@@ -88,17 +122,19 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ResearchRoute: typeof ResearchRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiResearchRoute: typeof ApiResearchRoute
   GSessionIdRoute: typeof GSessionIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -108,18 +144,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/g/$sessionId': {
-      id: '/g/$sessionId'
-      path: '/g/$sessionId'
-      fullPath: '/g/$sessionId'
-      preLoaderRoute: typeof GSessionIdRouteImport
+    '/research': {
+      id: '/research'
+      path: '/research'
+      fullPath: '/research'
+      preLoaderRoute: typeof ResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -127,6 +163,20 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/research': {
+      id: '/api/research'
+      path: '/api/research'
+      fullPath: '/api/research'
+      preLoaderRoute: typeof ApiResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/g/$sessionId': {
+      id: '/g/$sessionId'
+      path: '/g/$sessionId'
+      fullPath: '/g/$sessionId'
+      preLoaderRoute: typeof GSessionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/t/$threadId': {
@@ -154,9 +204,21 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ResearchRoute: ResearchRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiResearchRoute: ApiResearchRoute,
   GSessionIdRoute: GSessionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
