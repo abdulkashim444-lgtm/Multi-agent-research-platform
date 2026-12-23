@@ -1,196 +1,121 @@
-# Breifly AI
+# Breifly AI — Multi-Agent Research Platform
 
-## Multi-Agent AI Research, Search & Knowledge Platform
+A research assistant that answers a topic with a **source-backed, cited report**
+instead of a single unverified LLM response. Five separately prompted agents —
+**Planner, Researcher, Extractor, Verifier, Summarizer** — each run in their own
+model conversation with their own tools and a structured output contract, and an
+orchestrator passes work between them. Claims that cannot be verified against the
+fetched source text are dropped before the final report is written.
 
-Breifly AI is an AI-powered research platform designed to automate complex research tasks through a coordinated system of specialized AI agents. Instead of relying on a single LLM response, the platform assigns different responsibilities to independently defined agents for research planning, web discovery, information extraction, summarization, and fact-checking.
+**Live demo:** https://breiflyai.lovable.app/
 
-The platform transforms a research topic into a structured, source-backed report through an orchestration layer that manages agent execution, task progress, inter-agent communication, and output verification.
+## How the pipeline works
 
-Inspired by modern AI research tools such as Perplexity AI, ChatGPT Search, and Microsoft Copilot, Breifly AI aims to make information discovery more organized, transparent, and reliable.
+1. **Planner** — breaks the topic into at most 3 research sub-questions
+   (`MAX_QUESTIONS` in `src/lib/research/orchestrator.ts`).
+2. **Researcher** — for each sub-question, calls a `web_search` tool (Tavily,
+   max 3 searches) and submits up to 3 source URLs. Only URLs the search tool
+   actually returned are accepted — invented URLs are discarded.
+3. **Extractor** — reads each source with a `read_page` tool and submits up to
+   6 factual claims per question, each with a `source_id` and a supporting quote.
+4. **Verifier** — checks every claim two ways:
+   - *Deterministic:* the quote must be at least 20 characters and appear
+     verbatim (after Unicode/whitespace/case normalization) on the fetched page
+     (`quoteInPage` in `src/lib/research/verify.ts`).
+   - *Model-based:* the Verifier agent returns a `supported` / `partial` /
+     `unsupported` verdict with a reason for each claim.
+   If a sub-question ends up with no supported claims, it is researched once
+   more with feedback; if it still has none, the task fails rather than
+   fabricating an answer.
+5. **Summarizer** — writes the report (title, summary points, sections,
+   limitations) citing claim IDs. The Verifier then audits the draft; failing
+   points get one rewrite, and points that still fail are **removed** from the
+   report.
 
----
+Every agent finishes by calling a `submit` tool whose input is validated
+against a JSON schema (`schemaProblem` in `verify.ts`), so inter-agent handoffs
+are structured data, not free text. Agent states (`waiting / running / done /
+stopped`), inter-agent messages, and tool-call logs are streamed to the UI over
+Server-Sent Events from `src/routes/api/research.ts`, and a running task can be
+cancelled.
 
-## 🖥️ Application Preview
+## Architecture
 
-<!-- Replace this image URL with your actual GitHub screenshot -->
-<img width="1918" alt="Breifly AI Application Preview" src="YOUR_SCREENSHOT_URL" />
+| Layer | Implementation |
+| --- | --- |
+| Framework | TanStack Start (React 19, TypeScript) + TanStack Router / React Query, built with Vite |
+| UI | Tailwind CSS 4, Radix UI primitives, lucide-react |
+| Agents | `src/lib/research/` — `agents.ts` (five agent classes), `orchestrator.ts` (pipeline), `verify.ts` (deterministic checks), `types.ts` (contracts) |
+| LLM | Claude Sonnet (`anthropic/claude-sonnet-5-5`) via the Lovable AI Gateway, with tool use (`src/lib/research/llm.server.ts`) |
+| Search / page reading | Tavily API (`src/lib/research/tools.server.ts`) |
+| Auth & storage | Supabase (auth + Postgres). `threads` and `messages` tables with Row Level Security so users only access their own rows (`supabase/migrations/`) |
 
----
+There is no separate Python/FastAPI backend — the agent pipeline runs in
+TanStack Start server routes.
 
-# ✨ Core Features
+## Run locally
 
-## 🤖 Multi-Agent Research System
+Requirements: Node.js 22+ and accounts/keys for Supabase, Tavily, and the
+Lovable AI Gateway.
 
-Breifly AI uses separately defined agents, each with a specific responsibility.
-
-- **Research Planning Agent** – Breaks down research topics into smaller tasks and creates a research plan.
-- **Web Research Agent** – Searches the web and discovers relevant information and sources.
-- **Information Extraction Agent** – Extracts important facts, data, and insights from collected sources.
-- **Summarization Agent** – Converts research findings into concise, structured summaries.
-- **Fact-Checking Agent** – Verifies claims against available sources and identifies inconsistencies.
-
-## ⚙️ Agent Orchestration & Communication
-
-- Centralized agent orchestration.
-- Independent agent responsibilities.
-- Inter-agent communication.
-- Sequential and coordinated task execution.
-- Task assignment and progress tracking.
-- Execution logs and status monitoring.
-- Error handling and retry mechanisms.
-
-## 🔎 Intelligent Research & Search
-
-- Research topic input.
-- Web-based information discovery.
-- Context-aware research.
-- Source collection and organization.
-- Semantic information analysis.
-- Relevant source references.
-- Evidence-based research findings.
-
-## 📚 Research Reports & Verification
-
-- AI-generated research summaries.
-- Structured research reports.
-- Source-linked findings.
-- Claim verification.
-- Output quality checks.
-- Research result organization.
-- Final report generation.
-
-## 🎨 User Experience
-
-- Modern conversational research interface.
-- Interactive research dashboard.
-- Real-time task status updates.
-- Agent execution visualization.
-- Responsive interface.
-- Dark and light themes.
-- Organized research history.
-
----
-
-# 🔄 How It Works
-
-1. **Enter a Topic** – The user submits a research question or topic.
-2. **Plan Research** – The planning agent creates a structured research strategy.
-3. **Discover Sources** – The web research agent collects relevant information.
-4. **Extract Information** – The extraction agent identifies important facts and findings.
-5. **Summarize Findings** – The summarization agent creates an organized summary.
-6. **Verify Information** – The fact-checking agent checks claims against collected evidence.
-7. **Generate Report** – The orchestration system combines verified findings into a final research report with source references.
-
----
-
-# 🏗️ System Architecture
-
-```text
-                 USER RESEARCH QUERY
-                         |
-                         v
-              RESEARCH PLANNING AGENT
-                         |
-                         v
-                 AGENT ORCHESTRATOR
-                         |
-          +--------------+--------------+
-          |              |              |
-          v              v              v
-      WEB RESEARCH   INFORMATION    TASK MANAGEMENT
-         AGENT       EXTRACTION         SYSTEM
-          |              AGENT
-          v              |
-      WEB SOURCES        v
-          |         EXTRACTED DATA
-          +--------------+
-                         |
-                         v
-                SUMMARIZATION AGENT
-                         |
-                         v
-                FACT-CHECKING AGENT
-                         |
-                         v
-                 OUTPUT VERIFICATION
-                         |
-                         v
-                FINAL RESEARCH REPORT
-                  + SOURCE REFERENCES
+```bash
+npm install
+cp .env.example .env   # then fill in your own values
+npm run dev
 ```
 
----
+Environment variables (names only — see `.env.example`):
 
-# 🚀 Technology Stack
+- `SUPABASE_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and their
+  `VITE_`-prefixed equivalents for the browser client. The publishable key is
+  public by design and protected by Row Level Security.
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only. Never commit it or expose it to
+  the browser; it bypasses RLS.
+- `TAVILY_API_KEY` — server-only, required for web search.
+- `LOVABLE_API_KEY` — server-only, required for model calls. Without these two
+  keys the research endpoint refuses to run.
 
-*Update this section to match the technologies actually implemented in the repository.*
+Apply the SQL in `supabase/migrations/` to your Supabase project to create the
+`threads` / `messages` tables and RLS policies.
 
-### Frontend
-- React.js
-- TypeScript
-- Next.js
-- Tailwind CSS
+Other scripts: `npm run build`, `npm run preview`, `npm run lint`,
+`npm run format`.
 
-### Backend & AI
-- Python
-- FastAPI
-- Large Language Models (LLMs)
-- Agent-based architecture
-- Tool calling and orchestration
+## Tests
 
-### Research & Data
-- Web search APIs
-- Information extraction
-- Source attribution
-- Structured data processing
+Pipeline tests live in `src/lib/research/orchestrator.test.ts` (Vitest, config
+in `vitest.config.ts`). They run the real orchestrator and tool loop against a
+scripted model — no API key or network needed — and cover: keeping only
+verified, cited output; dropping URLs the search tool never returned and claims
+whose quote is not on the page; re-researching once when nothing is supported;
+cancellation; and the 20+ character verbatim-quote rule.
 
-### Infrastructure
-- Database and task storage
-- API integration
-- Environment-based configuration
-- Cloud deployment
+There is no `test` script in `package.json` yet, so run them with:
 
----
+```bash
+npx vitest run
+```
 
-# 🎯 Recruiter Demo
+## Limitations (honest)
 
-The application demonstrates an end-to-end multi-agent research workflow.
+- **Quote verification is verbatim matching, not truth checking.** It proves a
+  quote exists on the fetched page; it does not prove the source itself is
+  correct, current, or reputable. The Verifier's verdicts are model judgments
+  and can be wrong.
+- **Hard caps by design:** ≤3 sub-questions, ≤3 searches and ≤3 sources per
+  question, ≤6 extracted claims per question, one rewrite pass. Broad topics
+  will be under-covered.
+- **External dependencies:** the pipeline needs Supabase plus Tavily and
+  Lovable AI Gateway keys; there is no offline/local-model mode, and search
+  quality is bounded by Tavily's results and what `read_page` can fetch.
+- **No accuracy metrics are claimed** — the tests verify pipeline behaviour
+  (dropping unverified output), not answer quality against a benchmark.
+- Project status: active development / portfolio project, not a hardened
+  production service.
 
-1. Open the deployed application.
-2. Enter a research topic.
-3. Start a research task.
-4. Observe individual agents execute their responsibilities.
-5. Review collected research findings.
-6. Inspect source references and verification results.
-7. Read the final generated research report.
+## Security note
 
----
-
-# 🌟 Project Goals
-
-- Demonstrate practical multi-agent AI architecture.
-- Implement independently defined agent roles.
-- Build reliable agent orchestration.
-- Enable communication between specialized agents.
-- Improve research transparency through source references.
-- Verify research outputs before report generation.
-- Deliver a working, deployable AI research application.
-
----
-
-# 🌐 Live Application
-
-**Try Breifly AI:**  
-https://breiflyai.lovable.app/
-
----
-
-# 📌 Project Status
-
-Active Development
-
-Features and integrations are subject to implementation and testing. See the repository for the current implementation.
-
----
-
-**Breifly AI — Research Smarter. Discover Faster. Verify Better.**
+`.env` is git-ignored and must never be committed; `.env.example` documents the
+required variable names with empty values. Only the Supabase publishable key
+(public, RLS-protected) is safe to expose to the browser — the service-role,
+Tavily, and Lovable keys are server-only secrets.
