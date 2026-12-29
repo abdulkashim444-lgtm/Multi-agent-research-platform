@@ -29,7 +29,10 @@ function Landing() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSignedIn(!!data.session))
+      .catch(() => setSignedIn(false));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       setSignedIn(!!session);
     });
@@ -67,7 +70,7 @@ function Landing() {
         )}
         {!isSupabaseConfigured && (
           <div className="mx-auto mt-4 w-full max-w-2xl rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-center text-sm text-amber-200">
-            AI / login not configured yet — add the GEMINI_API_KEY, TAVILY_API_KEY and Supabase environment variables in Vercel to enable answers and sign-in.
+            Login is not configured yet — check the Supabase environment variables in Vercel (SUPABASE_URL must be the project URL like https://your-ref.supabase.co, not an API key) to enable sign-in. Guest answers still work.
           </div>
         )}
         <div className="flex-1 flex items-center justify-center px-6">

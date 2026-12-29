@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
+import { normalizeSupabaseUrl } from './url';
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
@@ -21,7 +22,9 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
   };
 }
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+const SUPABASE_URL = normalizeSupabaseUrl(
+  import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL,
+);
 const SUPABASE_PUBLISHABLE_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 

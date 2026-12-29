@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { runPipeline, type PdfAttachment, type ImageAttachment, type PipelineEvent } from "@/lib/agents/orchestrator";
 import type { ChatTurn } from "@/lib/agents/types";
+import { normalizeSupabaseUrl } from "@/integrations/supabase/url";
 
 interface Body {
   threadId: string;
@@ -48,7 +49,8 @@ export const Route = createFileRoute("/api/chat")({
           const token = auth.replace(/^Bearer\s+/i, "");
           if (!token) return new Response("Unauthorized", { status: 401 });
 
-          const sbUrl = process.env.SUPABASE_URL!;
+          const sbUrl = normalizeSupabaseUrl(process.env.SUPABASE_URL);
+          if (!sbUrl) return new Response("Login is not configured (SUPABASE_URL is missing or invalid)", { status: 503 });
           const sbKey = process.env.SUPABASE_PUBLISHABLE_KEY!;
           const { createClient } = await import("@supabase/supabase-js");
           supabase = createClient(sbUrl, sbKey, {

@@ -119,3 +119,18 @@ npm test
 required variable names with empty values. Only the Supabase publishable key
 (public, RLS-protected) is safe to expose to the browser — the service-role,
 Tavily, and Gemini keys are server-only secrets.
+
+## Supabase setup (login + history)
+
+Guest answers need only `GEMINI_API_KEY` and `TAVILY_API_KEY`. Login/history
+also need a Supabase project:
+
+1. Create a project at supabase.com.
+2. In the Supabase dashboard open **SQL Editor**, paste the contents of
+   `supabase/migrations/20260724153355_3ebab19a-486f-4395-b3c0-1646754e783b.sql`
+   (creates the `threads` and `messages` tables with row-level security) and run it.
+3. Set these environment variables in Vercel (Production), then redeploy:
+   - `SUPABASE_URL` and `VITE_SUPABASE_URL` — the project URL, e.g.
+     `https://your-ref.supabase.co` (not an API key, no `/rest/v1/` suffix)
+   - `SUPABASE_PUBLISHABLE_KEY` and `VITE_SUPABASE_PUBLISHABLE_KEY` — the
+     publishable key from Settings → API Keys
