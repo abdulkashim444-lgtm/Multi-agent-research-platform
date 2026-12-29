@@ -7,7 +7,7 @@ model conversation with their own tools and a structured output contract, and an
 orchestrator passes work between them. Claims that cannot be verified against the
 fetched source text are dropped before the final report is written.
 
-**Live demo:** https://multi-agent-research-platform.vercel.app/
+**Live demo:** https://multi-agent-research-platform-ten.vercel.app/
 
 ## How the pipeline works
 
