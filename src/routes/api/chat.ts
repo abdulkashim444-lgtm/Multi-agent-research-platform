@@ -22,9 +22,9 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const lovableKey = process.env.LOVABLE_API_KEY;
+        const geminiKey = process.env.GEMINI_API_KEY;
         const tavilyKey = process.env.TAVILY_API_KEY;
-        if (!lovableKey || !tavilyKey) {
+        if (!geminiKey || !tavilyKey) {
           return new Response("Missing API keys", { status: 500 });
         }
 
@@ -94,7 +94,7 @@ export const Route = createFileRoute("/api/chat")({
             let finalFollowups: string[] = [];
             try {
               for await (const event of runPipeline({
-                lovableApiKey: lovableKey,
+                geminiApiKey: geminiKey,
                 tavilyApiKey: tavilyKey,
                 query: body.query,
                 history: body.history ?? [],

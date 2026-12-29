@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportError } from "../lib/error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -40,7 +40,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -87,8 +87,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Breifly AI — AI answer engine" },
       { name: "twitter:description", content: "Ask anything. Breifly AI reads the live web and streams cited answers — no sign-in required." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7c43818d-ad68-422a-bdf9-1aec8a80691e/id-preview-a03dee11--96bb3cb4-8441-456e-be98-0e90d8e38a80.lovable.app-1784993759237.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7c43818d-ad68-422a-bdf9-1aec8a80691e/id-preview-a03dee11--96bb3cb4-8441-456e-be98-0e90d8e38a80.lovable.app-1784993759237.png" },
     ],
     links: [
       {
@@ -136,3 +134,4 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
+

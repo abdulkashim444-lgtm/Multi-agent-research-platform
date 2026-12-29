@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/research")({
     handlers: {
       POST: async ({ request }) => {
         const tavilyKey = process.env["TAVILY_API_KEY"];
-        if (!tavilyKey || !process.env["LOVABLE_API_KEY"]) {
+        if (!tavilyKey || !process.env["GEMINI_API_KEY"]) {
           return new Response("Research is not configured", { status: 503 });
         }
         const parsed = bodySchema.safeParse(await request.json().catch(() => null));

@@ -7,7 +7,7 @@ model conversation with their own tools and a structured output contract, and an
 orchestrator passes work between them. Claims that cannot be verified against the
 fetched source text are dropped before the final report is written.
 
-**Live demo:** https://breiflyai.lovable.app/
+**Live demo:** https://multi-agent-research-platform.vercel.app/
 
 ## How the pipeline works
 
@@ -46,7 +46,7 @@ cancelled.
 | Framework | TanStack Start (React 19, TypeScript) + TanStack Router / React Query, built with Vite |
 | UI | Tailwind CSS 4, Radix UI primitives, lucide-react |
 | Agents | `src/lib/research/` — `agents.ts` (five agent classes), `orchestrator.ts` (pipeline), `verify.ts` (deterministic checks), `types.ts` (contracts) |
-| LLM | Claude Sonnet (`anthropic/claude-sonnet-5-5`) via the Lovable AI Gateway, with tool use (`src/lib/research/llm.server.ts`) |
+| LLM | Google Gemini (`gemini-3.1-flash-lite`, lite fallback) called directly, with function calling (`src/lib/research/llm.server.ts`, `src/lib/gemini.server.ts`) |
 | Search / page reading | Tavily API (`src/lib/research/tools.server.ts`) |
 | Auth & storage | Supabase (auth + Postgres). `threads` and `messages` tables with Row Level Security so users only access their own rows (`supabase/migrations/`) |
 
@@ -55,8 +55,8 @@ TanStack Start server routes.
 
 ## Run locally
 
-Requirements: Node.js 22+ and accounts/keys for Supabase, Tavily, and the
-Lovable AI Gateway.
+Requirements: Node.js 22+ and accounts/keys for Supabase, Tavily, and
+Google Gemini.
 
 ```bash
 npm install
@@ -72,7 +72,7 @@ Environment variables (names only — see `.env.example`):
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only. Never commit it or expose it to
   the browser; it bypasses RLS.
 - `TAVILY_API_KEY` — server-only, required for web search.
-- `LOVABLE_API_KEY` — server-only, required for model calls. Without these two
+- `GEMINI_API_KEY` — server-only, required for model calls. Without these two
   keys the research endpoint refuses to run.
 
 Apply the SQL in `supabase/migrations/` to your Supabase project to create the
@@ -90,10 +90,10 @@ verified, cited output; dropping URLs the search tool never returned and claims
 whose quote is not on the page; re-researching once when nothing is supported;
 cancellation; and the 20+ character verbatim-quote rule.
 
-There is no `test` script in `package.json` yet, so run them with:
+Run them with:
 
 ```bash
-npx vitest run
+npm test
 ```
 
 ## Limitations (honest)
@@ -106,7 +106,7 @@ npx vitest run
   question, ≤6 extracted claims per question, one rewrite pass. Broad topics
   will be under-covered.
 - **External dependencies:** the pipeline needs Supabase plus Tavily and
-  Lovable AI Gateway keys; there is no offline/local-model mode, and search
+  Gemini keys; there is no offline/local-model mode, and search
   quality is bounded by Tavily's results and what `read_page` can fetch.
 - **No accuracy metrics are claimed** — the tests verify pipeline behaviour
   (dropping unverified output), not answer quality against a benchmark.
@@ -118,4 +118,4 @@ npx vitest run
 `.env` is git-ignored and must never be committed; `.env.example` documents the
 required variable names with empty values. Only the Supabase publishable key
 (public, RLS-protected) is safe to expose to the browser — the service-role,
-Tavily, and Lovable keys are server-only secrets.
+Tavily, and Gemini keys are server-only secrets.

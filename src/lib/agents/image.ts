@@ -40,20 +40,20 @@ function mimeFromExt(url: string): string {
 const DESCRIBE_PROMPT =
   "Describe this image in detail for use as a research source. Include: (1) subject and setting, (2) any visible text transcribed verbatim, (3) charts/diagrams/data values, (4) notable objects, people, or branding. Be factual — do not speculate. Return prose, no preamble.";
 
-/** Call Lovable AI Gateway (Gemini multimodal) to caption/OCR an image. */
+/** Call Google Gemini (multimodal) to caption/OCR an image. */
 async function describeImage(
   apiKey: string,
   imageUrl: string,
   filename?: string,
 ): Promise<string> {
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Lovable-API-Key": apiKey,
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "google/gemini-3.5-flash",
+      model: "gemini-3.1-flash-lite",
       messages: [
         {
           role: "user",

@@ -79,7 +79,7 @@ export async function scrapeSources(
   apiKey: string,
   results: SearchResult[],
   topN = 6,
-  lovableApiKey?: string,
+  geminiApiKey?: string,
 ): Promise<ScrapedDoc[]> {
   const top = results.slice(0, topN);
   const scraped = await Promise.all(
@@ -91,8 +91,8 @@ export async function scrapeSources(
         return { ...r, clean_text: r.snippet, word_count: r.snippet.split(/\s+/).length, fetch_status: "fallback" };
       }
       // Image sources: multimodal caption/OCR via Gemini.
-      if (isImageUrl(r.url) && lovableApiKey) {
-        const img = await fetchAndExtractImage(lovableApiKey, r.url, r.title);
+      if (isImageUrl(r.url) && geminiApiKey) {
+        const img = await fetchAndExtractImage(geminiApiKey, r.url, r.title);
         if (img) return { ...img, published_date: r.published_date };
         return { ...r, clean_text: r.snippet, word_count: r.snippet.split(/\s+/).length, fetch_status: "fallback" };
       }

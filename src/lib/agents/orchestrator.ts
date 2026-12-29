@@ -1,4 +1,4 @@
-import { createLovableAiGateway } from "@/lib/ai-gateway.server";
+import { createGeminiModelWithFallbacks } from "@/lib/gemini.server";
 import { analyzeQuery } from "./query-analyzer";
 import { generateFollowUps } from "./followup";
 import { rankSources, sourceQualityLow } from "./ranking";
@@ -31,7 +31,7 @@ export interface ImageAttachment {
 }
 
 interface RunArgs {
-  lovableApiKey: string;
+  geminiApiKey: string;
   tavilyApiKey: string;
   query: string;
   history: ChatTurn[];
@@ -41,7 +41,7 @@ interface RunArgs {
 }
 
 export async function* runPipeline({
-  lovableApiKey,
+  geminiApiKey,
   tavilyApiKey,
   query,
   history,
@@ -50,9 +50,8 @@ export async function* runPipeline({
   simplify = false,
 }: RunArgs): AsyncGenerator<PipelineEvent> {
 
-  const gateway = createLovableAiGateway(lovableApiKey);
-  const fastModel = gateway("google/gemini-3.5-flash");
-  const answerModel = gateway("google/gemini-3.6-flash");
+  const fastModel = createGeminiModelWithFallbacks(geminiApiKey, ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]);
+  const answerModel = createGeminiModelWithFallbacks(geminiApiKey, ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]);
 
   try {
     // Extract uploaded PDFs and images first — they become high-priority sources.
@@ -76,7 +75,7 @@ export async function* runPipeline({
       };
       const extracted = await Promise.all(
         imageAttachments.map((a, i) =>
-          extractUploadedImage(lovableApiKey, a.filename, a.base64, a.mimeType, i),
+          extractUploadedImage(geminiApiKey, a.filename, a.base64, a.mimeType, i),
         ),
       );
       uploadedDocs.push(...extracted.filter((d): d is ScrapedDoc => d !== null));
@@ -106,7 +105,7 @@ export async function* runPipeline({
       let results = await runSearch(tavilyApiKey, plan.sub_queries);
 
       yield { type: "status", step: "reading", detail: `Reading ${Math.min(results.length, 6)} sources` };
-      const webScraped = await scrapeSources(tavilyApiKey, results, 6, lovableApiKey);
+      const webScraped = await scrapeSources(tavilyApiKey, results, 6, geminiApiKey);
       scraped = [...uploadedDocs, ...webScraped];
 
       yield { type: "status", step: "ranking", detail: "Ranking sources" };
@@ -116,7 +115,7 @@ export async function* runPipeline({
         yield { type: "status", step: "refining", detail: "Refining search" };
         const refined = plan.sub_queries.map((q) => `${q} explained in detail`);
         results = await runSearch(tavilyApiKey, refined);
-        const rescraped = await scrapeSources(tavilyApiKey, results, 6, lovableApiKey);
+        const rescraped = await scrapeSources(tavilyApiKey, results, 6, geminiApiKey);
         scraped = [...uploadedDocs, ...rescraped];
         ranked = rankSources(query, scraped);
       }
